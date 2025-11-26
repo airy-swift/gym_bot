@@ -1,0 +1,31 @@
+import type { Page } from '@playwright/test';
+
+const TARGET_URL = 'https://yoyaku.harp.lg.jp/sapporo/ReservationRequests/InsertConfirm';
+
+const CANCELLATION_KEYWORDS = ['取消料', 'キャンセル料'];
+
+export async function runConfirmationPage(page: Page): Promise<boolean> {
+  await page.waitForURL((url) => url.toString().startsWith(TARGET_URL), {
+    timeout: 3_000,
+  });
+
+  const pageText = await page.textContent('body');
+  const hasCancellationKeyword = CANCELLATION_KEYWORDS.some((keyword) =>
+    pageText?.includes(keyword),
+  );
+
+  if (hasCancellationKeyword) {
+    console.warn('Cancellation fee detected; aborting confirmation.');
+    return false;
+  }
+
+  const acknowledgeCheckbox = page.locator('span', { hasText: '注意事項を確認しました' }).first();
+  await acknowledgeCheckbox.waitFor({ state: 'visible', timeout: 10_000 });
+  await acknowledgeCheckbox.click();
+
+  const submitButton = page.locator('span', { hasText: '申込確定' }).first();
+  await submitButton.waitFor({ state: 'visible', timeout: 10_000 });
+  await submitButton.click();
+
+  return true;
+}

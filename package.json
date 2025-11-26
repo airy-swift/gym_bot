@@ -1,0 +1,22 @@
+{
+  "name": "gym_bot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "ts-node src/main.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "firebase": "^11.10.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@types/dotenv": "^6.1.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
