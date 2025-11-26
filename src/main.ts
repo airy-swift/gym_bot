@@ -59,6 +59,7 @@ async function main() {
   const browser = await chromium.launch({ headless: HEADLESS });
   const context = await browser.newContext();
   const page = await context.newPage();
+  let iterationCount = 0;
 
 
   await page.goto(CANCEL_URL, { waitUntil: 'domcontentloaded' });
@@ -66,6 +67,9 @@ async function main() {
 
   
   do {
+    iterationCount += 1;
+    console.log(`Main loop iteration: ${iterationCount}`);
+
     const cancellations = await runCancelPage(page);
 
     await page.goto(SEARCH_URL, { waitUntil: 'domcontentloaded' });
@@ -99,6 +103,10 @@ async function main() {
 
     await page.goto(SEARCH_URL, { waitUntil: 'domcontentloaded' });
 
+    if (iterationCount % 10 === 0) {
+      console.log('Pausing main loop for 3 seconds.');
+      await new Promise((resolve) => setTimeout(resolve, 3_000));
+    }
   } while (PRODUCTION_MODE);
 
   // await browser.close();
@@ -106,6 +114,8 @@ async function main() {
 
 main().catch((error) => {
   console.error('Room enumeration failed:', error);
+
+  sendLineNotification('予約処理が終わっちゃったよ！\n' + error);
   process.exit(1);
 });
 

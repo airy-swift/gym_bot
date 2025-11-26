@@ -40,7 +40,5 @@ export async function runCancelPage(page: Page): Promise<Array<{ text: string; d
 
     results.push({ text: linkText, date: dateOnly });
   }
-  https://yoyaku.harp.lg.jp/sapporo/RequestStatuses/Index?t=1&p=1&s=10
-  console.log('Cancellation entries:', results);
   return results;
 }
