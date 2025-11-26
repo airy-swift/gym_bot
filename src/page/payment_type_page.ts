@@ -4,7 +4,7 @@ const TARGET_URL = 'https://yoyaku.harp.lg.jp/sapporo/ReservationRequests/Insert
 
 export async function runPaymentTypePage(page: Page): Promise<void> {
   await page.waitForURL((url) => url.toString().startsWith(TARGET_URL), {
-    timeout: 3_000,
+    timeout: 10_000,
   });
 
   const confirmButton = page.locator('span', { hasText: '確認' }).first();

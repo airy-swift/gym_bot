@@ -9,7 +9,7 @@ export async function runCancelPage(page: Page): Promise<Array<{ text: string; d
   await page.goto('https://yoyaku.harp.lg.jp/sapporo/RequestStatuses/Index?t=1&p=1&s=60', { waitUntil: 'domcontentloaded' });
   
   await page.waitForURL((url) => url.toString().startsWith(TARGET_URL), {
-    timeout: 3_000,
+    timeout: 10_000,
   });
 
   const listItems = page.locator('div[role="list"] div[role="listitem"]');

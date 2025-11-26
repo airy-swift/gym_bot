@@ -12,7 +12,7 @@ export async function runLoginPage(page: Page): Promise<void> {
   }
 
   await page.waitForURL(url => url.toString().startsWith(URL), {
-    timeout: 3_000,
+    timeout: 10_000,
   });
 
   await page.fill('#input-21', process.env.USER_ID ?? '');

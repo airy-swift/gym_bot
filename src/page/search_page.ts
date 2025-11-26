@@ -13,7 +13,7 @@ type RoomInfo = {
 
 export async function runSearchPage(page: Page): Promise<boolean> {
   await page.waitForURL(url => url.toString().startsWith(URL), {
-    timeout: 3_000_000,
+    timeout: 10_000,
   });
 
   await page.waitForFunction(() => {

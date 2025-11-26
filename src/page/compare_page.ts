@@ -11,7 +11,7 @@ export async function runComparePage(
   cancellations: CancellationEntry[],
 ): Promise<AvailabilityResult[]> {
   await page.waitForURL((url) => url.toString().startsWith(TARGET_URL), {
-    timeout: 3_000,
+    timeout: 10_000,
   });
 
   // ダイアログ回避

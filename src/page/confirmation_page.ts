@@ -6,7 +6,7 @@ const CANCELLATION_KEYWORDS = ['取消料', 'キャンセル料'];
 
 export async function runConfirmationPage(page: Page): Promise<boolean> {
   await page.waitForURL((url) => url.toString().startsWith(TARGET_URL), {
-    timeout: 3_000,
+    timeout: 10_000,
   });
 
   const pageText = await page.textContent('body');
