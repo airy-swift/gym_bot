@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { captureScreenshot } from '../util';
 
 const TARGET_URL = 'https://yoyaku.harp.lg.jp/sapporo/ReservationRequests/InsertConfirm';
 
@@ -7,6 +8,9 @@ const CANCELLATION_KEYWORDS = ['取消料', 'キャンセル料'];
 export async function runConfirmationPage(page: Page): Promise<boolean> {
   await page.waitForURL((url) => url.toString().startsWith(TARGET_URL), {
     timeout: 10_000,
+  });
+  void captureScreenshot(page, 'runConfirmationPage').catch((error) => {
+    console.warn('Failed to capture screenshot (runConfirmationPage):', error);
   });
 
   const pageText = await page.textContent('body');

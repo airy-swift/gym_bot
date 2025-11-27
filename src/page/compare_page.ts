@@ -1,10 +1,32 @@
 import type { Page } from '@playwright/test';
+import { promises as fs } from 'fs';
+import path from 'path';
 
 const TARGET_URL = 'https://yoyaku.harp.lg.jp/sapporo/FacilityAvailability/Comparison';
 const DATE_PATTERN = /(\d+)月(\d+)日/;
 
 type CancellationEntry = { text: string; date: string | null };
 type AvailabilityResult = { href: string; gym_name: string; date: string };
+
+const LOG_FILE_PATH = path.resolve(process.cwd(), 'log.txt');
+
+async function prependAvailabilityLog(entries: string[]): Promise<void> {
+  if (entries.length === 0) {
+    return;
+  }
+  const payload = `${entries.join('\n')}\n`;
+  try {
+    const existing = await fs.readFile(LOG_FILE_PATH, 'utf8');
+    const nextContent = existing ? `${payload}${existing}` : payload;
+    await fs.writeFile(LOG_FILE_PATH, nextContent, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      await fs.writeFile(LOG_FILE_PATH, payload, 'utf8');
+      return;
+    }
+    throw error;
+  }
+}
 
 export async function runComparePage(
   page: Page,
@@ -105,6 +127,10 @@ export async function runComparePage(
   }
 
   console.log('利用可能日 (ISO):', availabilityDates);
+  const latestEntries = results.map((entry) => `${entry.date} ${entry.href}`);
+  void prependAvailabilityLog(latestEntries).catch((error) => {
+    console.warn('Failed to update availability log file:', error);
+  });
 
   return results;
 }

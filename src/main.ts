@@ -10,7 +10,7 @@ import { runNewApplicationPage } from './page/new_application_page';
 import { runPaymentTypePage } from './page/payment_type_page';
 import { runConfirmationPage } from './page/confirmation_page';
 import { runCancelPage } from './page/cancel_page';
-import { buildSearchUrl, sendLineNotification } from './util';
+import { buildSearchUrl, captureScreenshot, formatJstTimestamp, sendLineNotification } from './util';
 
 dotenv.config();
 
@@ -42,6 +42,7 @@ async function main() {
     do {
       iterationCount += 1;
       console.log(`Main loop iteration: ${iterationCount}`);
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
 
       if (iterationCount % 10_000 === 0) {
         await sendLineNotification(`${iterationCount}回回したよ!`);
@@ -59,7 +60,8 @@ async function main() {
       //   }
       // }
 
-      const cancellations = await runCancelPage(page);
+      // const cancellations = await runCancelPage(page);
+      const cancellations = <{text: string, date: string | null}[]>[];
 
       if (TEST_MODE) {
         throw new Error('timeoutError');
@@ -75,25 +77,38 @@ async function main() {
       const slots = (await runComparePage(page, cancellations)).slice(0, 1);
       const baseUrl = page.url();
       const context = page.context();
-      await Promise.all(
-        slots.map(async (slots) => {
-          const targetUrl = new URL(slots.href, baseUrl).toString();
-          try {
-            await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
-            await runTimeSlotPage(page);
-            await runNewApplicationPage(page);
-            await runPaymentTypePage(page);
-            if (PRODUCTION_MODE) {
-              const result = await runConfirmationPage(page); 
-              if (result) {
-                await sendLineNotification('予約取れたよ！\n' + slots.date + ' ' + slots.gym_name);
-              }
+    await Promise.all(
+      slots.map(async (slots) => {
+        const targetUrl = new URL(slots.href, baseUrl).toString();
+        const fireScreenshot = (label: string) => {
+          void captureScreenshot(page, label).catch((error) => {
+            console.warn(`Failed to capture screenshot for ${label}:`, error);
+          });
+        };
+
+        try {
+          await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
+          fireScreenshot('runTimeSlotPage');
+          await runTimeSlotPage(page);
+
+          fireScreenshot('runNewApplicationPage');
+          await runNewApplicationPage(page);
+
+          fireScreenshot('runPaymentTypePage');
+          await runPaymentTypePage(page);
+
+          if (PRODUCTION_MODE) {
+            fireScreenshot('runConfirmationPage');
+            const result = await runConfirmationPage(page); 
+            if (result) {
+              await sendLineNotification('予約取れたよ！\n' + slots.date + ' ' + slots.gym_name);
             }
-          } catch (error) {
-            console.warn(`Failed to open availability link (${targetUrl}):`, error);
           }
-        }),
-      );
+        } catch (error) {
+          console.warn(`Failed to open availability link (${targetUrl}):`, error);
+        }
+      }),
+    );
 
       await page.goto(SEARCH_URL, { waitUntil: 'domcontentloaded' });
     } while (PRODUCTION_MODE);
@@ -104,6 +119,7 @@ async function main() {
 
 async function startBot() {
   let pendingRecoveryDescription: string | null = null;
+  let attempts = 0;
 
   const describeError = (error: unknown): string => {
     if (error instanceof Error) {
@@ -112,7 +128,8 @@ async function startBot() {
     return String(error);
   };
 
-  while (true) {
+  while (attempts < 30) {
+    attempts += 1;
     if (pendingRecoveryDescription) {
       await sendLineNotification(`復帰できたよ！\n${pendingRecoveryDescription}`);
       pendingRecoveryDescription = null;
@@ -123,7 +140,7 @@ async function startBot() {
       break;
     } catch (error) {
       const description = describeError(error);
-      console.error('Room enumeration failed:', error);
+      console.error(`[${formatJstTimestamp()}] Room enumeration failed:`, error);
 
       if (!PRODUCTION_MODE) {
         await sendLineNotification(`復帰できなかったよ...\n${description}`);
@@ -134,6 +151,9 @@ async function startBot() {
       console.log('Restarting main loop after failure...');
     }
   }
+
+  await sendLineNotification('復帰できなかったよ...\n再起動試行が上限に到達しました。');
+  throw new Error('Exceeded maximum restart attempts');
 }
 
 startBot().catch((error) => {

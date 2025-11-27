@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { captureScreenshot } from '../util';
 
 const TARGET_URL = 'https://yoyaku.harp.lg.jp/sapporo/FacilityAvailability/Index';
 
@@ -6,17 +7,20 @@ export async function runTimeSlotPage(page: Page): Promise<void> {
   await page.waitForURL((url) => url.toString().startsWith(TARGET_URL), {
     timeout: 10_000,
   });
+  void captureScreenshot(page, 'runTimeSlotPage').catch((error) => {
+    console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
+  });
 
-  const skipButton = page.getByText('スキップ');
-  let found = false;
-  await skipButton.first()
-    .waitFor({ state: 'visible', timeout: 3_000 })
-    .then(() => { found = true; })
-    .catch(() => { /* 出なかっただけ */ });
+  // const skipButton = page.getByText('スキップ');
+  // let found = false;
+  // await skipButton.first()
+  //   .waitFor({ state: 'visible', timeout: 2_000 })
+  //   .then(() => { found = true; })
+  //   .catch(() => { /* 出なかっただけ */ });
 
-  if (found) {
-    await skipButton.first().click();
-  }
+  // if (found) {
+  //   await skipButton.first().click();
+  // }
 
 
   const timeSlotButtons = page.locator('button', { hasText: /\d+時.*\d+時.*利用可能/ });

@@ -38,7 +38,6 @@ export async function runSearchPage(page: Page): Promise<boolean> {
   }
 
   if (matchingRooms.length === 0) {
-    console.log(`No rooms contained the substring "${MATCH_SUBSTRING}".`);
     return false;
   }
 
