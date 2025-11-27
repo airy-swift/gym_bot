@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 import { chromium } from '@playwright/test';
-import type { Browser } from '@playwright/test';
+import type { Browser, Page } from '@playwright/test';
 
 import { runSearchPage } from './page/search_page';
 import { runComparePage } from './page/compare_page';
@@ -10,7 +10,12 @@ import { runNewApplicationPage } from './page/new_application_page';
 import { runPaymentTypePage } from './page/payment_type_page';
 import { runConfirmationPage } from './page/confirmation_page';
 import { runCancelPage } from './page/cancel_page';
+import { promises as fs } from 'fs';
+import path from 'path';
+
 import { buildSearchUrl, captureScreenshot, formatJstTimestamp, sendLineNotification } from './util';
+
+type ErrorWithScreenshot = Error & { screenshotPath?: string };
 
 dotenv.config();
 
@@ -29,11 +34,12 @@ const SEARCH_URL = buildSearchUrl(BASE_SEARCH_URL);
 
 async function main() {
   let browser: Browser | null = null;
+  let page: Page | null = null;
 
   try {
     browser = await chromium.launch({ headless: HEADLESS });
     const context = await browser.newContext();
-    const page = await context.newPage();
+    page = await context.newPage();
     let iterationCount = 0;
 
     await page.goto(CANCEL_URL, { waitUntil: 'domcontentloaded' });
@@ -77,41 +83,41 @@ async function main() {
       const slots = (await runComparePage(page, cancellations)).slice(0, 1);
       const baseUrl = page.url();
       const context = page.context();
-    await Promise.all(
-      slots.map(async (slots) => {
-        const targetUrl = new URL(slots.href, baseUrl).toString();
-        const fireScreenshot = (label: string) => {
-          void captureScreenshot(page, label).catch((error) => {
-            console.warn(`Failed to capture screenshot for ${label}:`, error);
-          });
-        };
+      await Promise.all(
+        slots.map(async (slots) => {
+          const targetUrl = new URL(slots.href, baseUrl).toString();
+          try {
+          await page!.goto(targetUrl, { waitUntil: 'domcontentloaded' });
+            await runTimeSlotPage(page!);
+            await runNewApplicationPage(page!);
+            await runPaymentTypePage(page!);
 
-        try {
-          await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
-          fireScreenshot('runTimeSlotPage');
-          await runTimeSlotPage(page);
-
-          fireScreenshot('runNewApplicationPage');
-          await runNewApplicationPage(page);
-
-          fireScreenshot('runPaymentTypePage');
-          await runPaymentTypePage(page);
-
-          if (PRODUCTION_MODE) {
-            fireScreenshot('runConfirmationPage');
-            const result = await runConfirmationPage(page); 
-            if (result) {
-              await sendLineNotification('予約取れたよ！\n' + slots.date + ' ' + slots.gym_name);
+            if (PRODUCTION_MODE) {
+              const result = await runConfirmationPage(page!); 
+              if (result) {
+                await sendLineNotification('予約取れたよ！\n' + slots.date + ' ' + slots.gym_name);
+              }
             }
+          } catch (error) {
+            console.warn(`Failed to open availability link (${targetUrl}):`, error);
           }
-        } catch (error) {
-          console.warn(`Failed to open availability link (${targetUrl}):`, error);
-        }
-      }),
-    );
+        }),
+      );
 
       await page.goto(SEARCH_URL, { waitUntil: 'domcontentloaded' });
     } while (PRODUCTION_MODE);
+  } catch (error) {
+    if (page) {
+      try {
+        const screenshotPath = await captureScreenshot(page, 'error');
+        if (error && typeof error === 'object') {
+          (error as ErrorWithScreenshot).screenshotPath = screenshotPath;
+        }
+      } catch (captureError) {
+        console.warn('Failed to capture error screenshot:', captureError);
+      }
+    }
+    throw error;
   } finally {
     await browser?.close();
   }
@@ -120,6 +126,7 @@ async function main() {
 async function startBot() {
   let pendingRecoveryDescription: string | null = null;
   let attempts = 0;
+  const errorDir = path.resolve(process.cwd(), 'errors');
 
   const describeError = (error: unknown): string => {
     if (error instanceof Error) {
@@ -141,6 +148,23 @@ async function startBot() {
     } catch (error) {
       const description = describeError(error);
       console.error(`[${formatJstTimestamp()}] Room enumeration failed:`, error);
+
+      const timestamp = formatJstTimestamp().replace(/[:\s]/g, '-');
+      const errorPath = path.join(errorDir, `${timestamp}.txt`);
+      const screenshotPath =
+        error && typeof error === 'object' && 'screenshotPath' in error
+          ? (error as ErrorWithScreenshot).screenshotPath
+          : undefined;
+      try {
+        await fs.mkdir(errorDir, { recursive: true });
+        const stack = error instanceof Error ? error.stack ?? '' : '';
+        const content = [description, stack, screenshotPath ? `Screenshot: ${screenshotPath}` : '']
+          .filter(Boolean)
+          .join('\n');
+        await fs.writeFile(errorPath, `${content}\n`);
+      } catch (writeError) {
+        console.warn('Failed to persist error log:', writeError);
+      }
 
       if (!PRODUCTION_MODE) {
         await sendLineNotification(`復帰できなかったよ...\n${description}`);

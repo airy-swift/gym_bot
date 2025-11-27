@@ -13,7 +13,7 @@ export async function runNewApplicationPage(page: Page): Promise<void> {
 
 
   // await new Promise(resolve => setTimeout(resolve, 3_000));
-  const activityInput = page.locator('#input-56');
+  const activityInput = page.locator('[id^="input-5"]');
   await activityInput.waitFor({ state: 'visible', timeout: 10_000 });
   await activityInput.click();
 
@@ -23,7 +23,7 @@ export async function runNewApplicationPage(page: Page): Promise<void> {
   await dropdownOption.first().click();
 
   // await new Promise(resolve => setTimeout(resolve, 3_000));
-  const participantsInput = page.locator('#input-63');
+  const participantsInput = page.locator('[id^="input-６"]');
   await participantsInput.waitFor({ state: 'visible', timeout: 10_000 });
   await participantsInput.fill('20');
 
