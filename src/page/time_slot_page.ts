@@ -11,17 +11,22 @@ export async function runTimeSlotPage(page: Page): Promise<void> {
     console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
   });
 
-  // const skipButton = page.getByText('スキップ');
-  // let found = false;
-  // await skipButton.first()
-  //   .waitFor({ state: 'visible', timeout: 2_000 })
-  //   .then(() => { found = true; })
-  //   .catch(() => { /* 出なかっただけ */ });
+  const skipButton = page.getByText('スキップ');
+  let found = false;
+  await skipButton.first()
+    .waitFor({ state: 'visible', timeout: 2_000 })
+    .then(() => { found = true; })
+    .catch(() => { /* 出なかっただけ */ });
+  if (found) {
+    await skipButton.first().click();
+  }
 
-  // if (found) {
-  //   await skipButton.first().click();
-  // }
-
+  // 出たり出なかったりする可能性が高いので、タイムアウト時は握りつぶす
+  const overlayScrim = page.locator('.v-overlay__scrim');
+  await overlayScrim.first()
+    .waitFor({ state: 'hidden', timeout: 5_000 })
+    .catch(() => {
+    });
 
   const timeSlotButtons = page.locator('button', { hasText: /\d+時.*\d+時.*利用可能/ });
   await timeSlotButtons.first().waitFor({ state: 'attached', timeout: 10_000 });
