@@ -123,8 +123,13 @@ async function main() {
   }
 }
 
+type PendingRecovery = {
+  description: string;
+  notify: boolean;
+};
+
 async function startBot() {
-  let pendingRecoveryDescription: string | null = null;
+  let pendingRecovery: PendingRecovery | null = null;
   let attempts = 0;
   const errorDir = path.resolve(process.cwd(), 'errors');
 
@@ -135,11 +140,20 @@ async function startBot() {
     return String(error);
   };
 
+  const isTimeoutError = (error: unknown): boolean => {
+    if (error instanceof Error && error.name === 'TimeoutError') {
+      return true;
+    }
+    return describeError(error).includes('TimeoutError');
+  };
+
   while (attempts < 30) {
     attempts += 1;
-    if (pendingRecoveryDescription) {
-      await sendLineNotification(`復帰できたよ！\n${pendingRecoveryDescription}`);
-      pendingRecoveryDescription = null;
+    if (pendingRecovery) {
+      if (pendingRecovery.notify) {
+        await sendLineNotification(`復帰できたよ！\n${pendingRecovery.description}`);
+      }
+      pendingRecovery = null;
     }
 
     try {
@@ -171,7 +185,10 @@ async function startBot() {
         throw error;
       }
 
-      pendingRecoveryDescription = description;
+      pendingRecovery = {
+        description,
+        notify: !isTimeoutError(error),
+      };
       console.log('Restarting main loop after failure...');
     }
   }
