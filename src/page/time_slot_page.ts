@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { captureScreenshot } from '../util';
+import { captureScreenshot, logEarlyReturn } from '../util';
 
 const TARGET_URL = 'https://yoyaku.harp.lg.jp/sapporo/FacilityAvailability/Index';
 
@@ -41,7 +41,9 @@ export async function runTimeSlotPage(page: Page): Promise<void> {
 
   const count = await timeSlotButtons.count();
   if (count === 0) {
-    console.log('No time slot buttons were found.');
+    const message = 'No time slot buttons were found.';
+    console.log(message);
+    await logEarlyReturn('runTimeSlotPage', message);
     return;
   }
 

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { captureScreenshot } from '../util';
+import { captureScreenshot, logEarlyReturn } from '../util';
 
 const TARGET_URL = 'https://yoyaku.harp.lg.jp/sapporo/ReservationRequests/InsertConfirm';
 
@@ -19,7 +19,9 @@ export async function runConfirmationPage(page: Page): Promise<boolean> {
   );
 
   if (hasCancellationKeyword) {
-    console.warn('Cancellation fee detected; aborting confirmation.');
+    const message = 'Cancellation fee detected; aborting confirmation.';
+    console.warn(message);
+    await logEarlyReturn('runConfirmationPage', message);
     return false;
   }
 

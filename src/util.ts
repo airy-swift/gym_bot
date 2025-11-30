@@ -38,6 +38,22 @@ export const captureScreenshot = async (page: Page, label = 'screenshot'): Promi
   return filePath;
 };
 
+export const logEarlyReturn = async (context: string, description: string): Promise<void> => {
+  const errorDir = path.resolve(process.cwd(), 'errors');
+  const timestamp = formatJstTimestamp().replace(/[:\s]/g, '-');
+  const fileName = `${timestamp}_${sanitizeLabel(context || 'context')}_info.txt`;
+  const filePath = path.join(errorDir, fileName);
+  const payload = [`Context: ${context}`, `Description: ${description}`]
+    .filter(Boolean)
+    .join('\n');
+  try {
+    await fs.mkdir(errorDir, { recursive: true });
+    await fs.writeFile(filePath, `${payload}\n`, 'utf8');
+  } catch (error) {
+    console.warn('Failed to persist early return log:', error);
+  }
+};
+
 export const buildSearchUrl = (baseSearchUrl: string): string => {
   const { start, end } = computeDateRange();
   const url = new URL(baseSearchUrl);
