@@ -13,17 +13,17 @@ export async function runConfirmationPage(page: Page): Promise<boolean> {
     console.warn('Failed to capture screenshot (runConfirmationPage):', error);
   });
 
-  const pageText = await page.textContent('body');
-  const hasCancellationKeyword = CANCELLATION_KEYWORDS.some((keyword) =>
-    pageText?.includes(keyword),
-  );
+  // const pageText = await page.textContent('body');
+  // const hasCancellationKeyword = CANCELLATION_KEYWORDS.some((keyword) =>
+  //   pageText?.includes(keyword),
+  // );
 
-  if (hasCancellationKeyword) {
-    const message = 'Cancellation fee detected; aborting confirmation.';
-    console.warn(message);
-    await logEarlyReturn('runConfirmationPage', message);
-    return false;
-  }
+  // if (hasCancellationKeyword) {
+  //   const message = 'Cancellation fee detected; aborting confirmation.';
+  //   console.warn(message);
+  //   await logEarlyReturn('runConfirmationPage', message);
+  //   return false;
+  // }
 
   const acknowledgeCheckbox = page.locator('span', { hasText: '注意事項を確認しました' }).first();
   await acknowledgeCheckbox.waitFor({ state: 'visible', timeout: 10_000 });

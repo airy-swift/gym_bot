@@ -4,6 +4,9 @@ import { captureScreenshot } from '../util';
 const TARGET_URL = 'https://yoyaku.harp.lg.jp/sapporo/ReservationRequests/Insert';
 
 export async function runNewApplicationPage(page: Page): Promise<void> {
+  await page.waitForURL((url) => url.toString().startsWith(TARGET_URL), {
+    timeout: 10_000,
+  });
   void captureScreenshot(page, 'preRunNewApplicationPage').catch((error) => {
     console.warn('Failed to capture screenshot (runNewApplicationPage):', error);
   });

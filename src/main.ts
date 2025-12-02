@@ -82,7 +82,6 @@ async function main() {
       /// 結局複数走らせるとアクセスガードが入りそう？
       const slots = (await runComparePage(page, cancellations)).slice(0, 1);
       const baseUrl = page.url();
-      const context = page.context();
       await Promise.all(
         slots.map(async (slots) => {
           const targetUrl = new URL(slots.href, baseUrl).toString();

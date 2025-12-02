@@ -7,9 +7,6 @@ export async function runTimeSlotPage(page: Page): Promise<void> {
   await page.waitForURL((url) => url.toString().startsWith(TARGET_URL), {
     timeout: 10_000,
   });
-  void captureScreenshot(page, 'runTimeSlotPage').catch((error) => {
-    console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
-  });
   
   await page.waitForSelector('#fixedCotnentsWrapper', { state: 'hidden' });
   const skipButton = page.getByText('スキップ');
@@ -23,13 +20,7 @@ export async function runTimeSlotPage(page: Page): Promise<void> {
   }
 
   const timeSlotButtons = page.locator('button', { hasText: /\d+時.*\d+時.*利用可能/ });
-  void captureScreenshot(page, 'runTimeSlotPage2').catch((error) => {
-    console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
-  });
   await timeSlotButtons.first().waitFor({ state: 'attached', timeout: 10_000 });
-  void captureScreenshot(page, 'runTimeSlotPage3').catch((error) => {
-    console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
-  });
 
   const count = await timeSlotButtons.count();
   if (count === 0) {
@@ -43,20 +34,13 @@ export async function runTimeSlotPage(page: Page): Promise<void> {
     Array.from({ length: count }, (_, index) => timeSlotButtons.nth(index).click()),
   );
 
-  void captureScreenshot(page, 'runTimeSlotPage5').catch((error) => {
-    console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
-  });
   const confirmButton = page.locator('span', { hasText: '確認' }).first();
   await confirmButton.waitFor({ state: 'visible', timeout: 10_000 });
   await confirmButton.click();
 
-  void captureScreenshot(page, 'runTimeSlotPage6').catch((error) => {
-    console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
-  });
   const applyButton = page.locator('span', { hasText: '予約申込へ' }).first();
   await applyButton.waitFor({ state: 'visible', timeout: 10_000 });
   await applyButton.click();
-
   void captureScreenshot(page, 'runTimeSlotPage7').catch((error) => {
     console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
   });

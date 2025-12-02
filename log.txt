@@ -1,3 +1,4 @@
+2025-12-16 /sapporo/FacilityAvailability/Index/011002/0342?pt%5B0%5D=2&rc=050&d=2025-12-16&ptn=2
 2025-12-11 /sapporo/FacilityAvailability/Index/011002/0344?pt%5B0%5D=2&rc=050&d=2025-12-11&ptn=2
 2025-12-27 /sapporo/FacilityAvailability/Index/011002/0337?pt%5B0%5D=2&rc=050&d=2025-12-27&ptn=2
 2025-12-25 /sapporo/FacilityAvailability/Index/011002/0231?pt%5B0%5D=2&rc=050&d=2025-12-25&ptn=2
