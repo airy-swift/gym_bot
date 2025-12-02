@@ -22,11 +22,6 @@ export async function runTimeSlotPage(page: Page): Promise<void> {
     await skipButton.first().click();
   }
 
-  void captureScreenshot(page, 'runTimeSlotPage1').catch((error) => {
-    console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
-  });
-
-
   const timeSlotButtons = page.locator('button', { hasText: /\d+時.*\d+時.*利用可能/ });
   void captureScreenshot(page, 'runTimeSlotPage2').catch((error) => {
     console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
@@ -44,10 +39,6 @@ export async function runTimeSlotPage(page: Page): Promise<void> {
     return;
   }
 
-
-  void captureScreenshot(page, 'runTimeSlotPage4').catch((error) => {
-    console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
-  });
   await Promise.all(
     Array.from({ length: count }, (_, index) => timeSlotButtons.nth(index).click()),
   );
@@ -59,7 +50,14 @@ export async function runTimeSlotPage(page: Page): Promise<void> {
   await confirmButton.waitFor({ state: 'visible', timeout: 10_000 });
   await confirmButton.click();
 
+  void captureScreenshot(page, 'runTimeSlotPage6').catch((error) => {
+    console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
+  });
   const applyButton = page.locator('span', { hasText: '予約申込へ' }).first();
   await applyButton.waitFor({ state: 'visible', timeout: 10_000 });
   await applyButton.click();
+
+  void captureScreenshot(page, 'runTimeSlotPage7').catch((error) => {
+    console.warn('Failed to capture screenshot (runTimeSlotPage):', error);
+  });
 }

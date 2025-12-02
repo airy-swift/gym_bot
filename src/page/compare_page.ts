@@ -53,7 +53,7 @@ export async function runComparePage(
   const jstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
   jstNow.setHours(0, 0, 0, 0);
   const threshold = new Date(jstNow);
-  threshold.setDate(threshold.getDate() + 8);
+  threshold.setDate(threshold.getDate() + 5);
   const thresholdTime = Date.UTC(
     threshold.getFullYear(),
     threshold.getMonth(),

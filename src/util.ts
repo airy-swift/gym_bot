@@ -14,7 +14,7 @@ const formatDate = (date: Date): string => {
 const computeDateRange = (): { start: string; end: string } => {
   const today = new Date();
   const startDate = new Date(today);
-  startDate.setDate(startDate.getDate() + 8);
+  startDate.setDate(startDate.getDate() + 5);
   const endDate = new Date(today.getFullYear(), today.getMonth() + 2, 0);
   return {
     start: formatDate(startDate),
