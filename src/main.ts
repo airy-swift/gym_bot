@@ -19,6 +19,7 @@ type ErrorWithScreenshot = Error & { screenshotPath?: string };
 
 dotenv.config();
 
+// HEADLESSはガードされてそう
 const HEADLESS = false;
 const PRODUCTION_MODE = true;
 const TEST_MODE = false;

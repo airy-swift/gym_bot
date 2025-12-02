@@ -1,12 +1,17 @@
 import type { Page } from '@playwright/test';
-import { captureScreenshot } from '../util';
+import { captureScreenshot, logEarlyReturn } from '../util';
 
 const TARGET_URL = 'https://yoyaku.harp.lg.jp/sapporo/ReservationRequests/Insert';
 
 export async function runNewApplicationPage(page: Page): Promise<void> {
+  try {
   await page.waitForURL((url) => url.toString().startsWith(TARGET_URL), {
     timeout: 10_000,
   });
+  } catch (error) {
+    console.warn('Failed to wapture screenshot (runNewApplicationPage):', error);
+    logEarlyReturn('runNewApplicationPage', (error as Error).message);
+  }
   void captureScreenshot(page, 'preRunNewApplicationPage').catch((error) => {
     console.warn('Failed to capture screenshot (runNewApplicationPage):', error);
   });
