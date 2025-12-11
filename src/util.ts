@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { promises as fs } from 'fs';
 import path from 'path';
+import { PRODUCTION_MODE } from './main';
 
 const SCREENSHOT_DIR = path.resolve(process.cwd(), 'screenshots');
 
@@ -30,9 +31,10 @@ export const formatJstTimestamp = (): string => {
 const sanitizeLabel = (value: string): string => value.replace(/[^a-z0-9-_]/gi, '_');
 
 export const captureScreenshot = async (page: Page, label = 'screenshot'): Promise<string> => {
+  const shotLabel = PRODUCTION_MODE ? label : `debug_${label}`;
   await fs.mkdir(SCREENSHOT_DIR, { recursive: true });
   const timestamp = formatJstTimestamp().replace(/[:\s]/g, '-');
-  const fileName = `${sanitizeLabel(label)}_${timestamp}.png`;
+  const fileName = `${sanitizeLabel(shotLabel)}_${timestamp}.png`;
   const filePath = path.join(SCREENSHOT_DIR, fileName);
   await page.screenshot({ path: filePath, fullPage: true });
   return filePath;
@@ -54,6 +56,11 @@ export const logEarlyReturn = async (context: string, description: string): Prom
   }
 };
 
+export function throwLoggedError(message: string): never {
+  logEarlyReturn('throwLoggedError', message);
+  throw new Error(message);
+}
+
 export const buildSearchUrl = (baseSearchUrl: string): string => {
   const { start, end } = computeDateRange();
   const url = new URL(baseSearchUrl);
@@ -63,6 +70,9 @@ export const buildSearchUrl = (baseSearchUrl: string): string => {
 };
 
 export const sendLineNotification = async (text: string): Promise<void> => {
+  if (!PRODUCTION_MODE) {
+    return;
+  }
   const url = 'https://api.line.me/v2/bot/message/push';
   const headers = {
     'Content-Type': 'application/json',
@@ -104,3 +114,17 @@ export const sendLineNotification = async (text: string): Promise<void> => {
     throw lastError;
   }
 };
+
+export async function waitForTutorial(page: Page): Promise<void> {
+  await page.waitForSelector('#fixedCotnentsWrapper', { state: 'hidden' });
+  const skipButton = page.getByText('スキップ');
+  let found = false;
+  await skipButton.first()
+    .waitFor({ state: 'visible', timeout: 2_000 })
+    .then(() => { found = true; })
+    .catch(() => { /* 出なかっただけ */ });
+  if (found) {
+    await skipButton.first().click();
+  }
+  await page.waitForSelector('#fixedCotnentsWrapper', { state: 'hidden' });
+}

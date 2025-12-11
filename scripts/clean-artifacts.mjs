@@ -26,11 +26,12 @@ const removeEntries = async (dir, shouldDelete) => {
 };
 
 const emptyErrorsDir = () => removeEntries(errorsDir, () => true);
-const removeErrorScreenshots = () => removeEntries(screenshotsDir, (entry) => entry.startsWith('error'));
+const removeErrorAndDebugScreenshots = () =>
+  removeEntries(screenshotsDir, (entry) => entry.startsWith('error') || entry.startsWith('debug_'));
 
 async function main() {
-  await Promise.all([emptyErrorsDir(), removeErrorScreenshots()]);
-  console.log('Cleared errors and error* screenshots.');
+  await Promise.all([emptyErrorsDir(), removeErrorAndDebugScreenshots()]);
+  console.log('Cleared errors and error*/debug_* screenshots.');
 }
 
 main().catch((error) => {

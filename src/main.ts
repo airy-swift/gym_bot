@@ -21,11 +21,11 @@ dotenv.config();
 
 // HEADLESSはガードされてそう
 const HEADLESS = false;
-const PRODUCTION_MODE = true;
+export const PRODUCTION_MODE = true;
 const TEST_MODE = false;
 const BASE_SEARCH_URL = PRODUCTION_MODE
   ? 'https://yoyaku.harp.lg.jp/sapporo/FacilitySearch/Index/?u%5B0%5D=76&f%5B0%5D=011002_0202&f%5B1%5D=011002_0214&f%5B2%5D=011002_0217&f%5B3%5D=011002_0230&f%5B4%5D=011002_0231&f%5B5%5D=011002_0242&f%5B6%5D=011002_0285&f%5B7%5D=011002_0292&f%5B8%5D=011002_0302&f%5B9%5D=011002_0305&f%5B10%5D=011002_0330&f%5B11%5D=011002_0337&f%5B12%5D=011002_0338&f%5B13%5D=011002_0340&f%5B14%5D=011002_0341&f%5B15%5D=011002_0342&f%5B16%5D=011002_0344&f%5B17%5D=011002_0361&f%5B18%5D=011002_0366&f%5B19%5D=011002_0371&f%5B20%5D=011002_0391&pt%5B0%5D=2'
-  : 'https://yoyaku.harp.lg.jp/sapporo/FacilitySearch/Index/?u%5B0%5D=28';
+  : 'https://yoyaku.harp.lg.jp/sapporo/FacilitySearch/Index/?u%5B0%5D=28&f%5B0%5D=011002_0004&f%5B1%5D=011002_0005&f%5B2%5D=011002_0010&f%5B3%5D=011002_0020&f%5B4%5D=011002_0030&f%5B5%5D=011002_0040&ud=';
 
 const CANCEL_URL = 'https://yoyaku.harp.lg.jp/sapporo/RequestStatuses/Index?t=1&p=1&s=10';
 const SEARCH_URL = buildSearchUrl(BASE_SEARCH_URL);
@@ -54,18 +54,6 @@ async function main() {
       if (iterationCount % 10_000 === 0) {
         await sendLineNotification(`${iterationCount}回回したよ!`);
       }
-
-      // const hasMelbourne = (await page.getByText('メルボルン').count()) > 0;
-      // if (!hasMelbourne) {   
-      //   await page.waitForURL((url) => url.toString().startsWith('https://yoyaku.harp.lg.jp/sapporo/RequestStatuses/Index'), {
-      //     timeout: 3_000,
-      //   });
-      
-      //   const needsLogin = (await page.getByText('ログイン').count()) > 0;
-      //   if (needsLogin) {
-      //     await runLoginPage(page);
-      //   }
-      // }
 
       // const cancellations = await runCancelPage(page);
       const cancellations = <{text: string, date: string | null}[]>[];
@@ -172,9 +160,7 @@ async function startBot() {
       try {
         await fs.mkdir(errorDir, { recursive: true });
         const stack = error instanceof Error ? error.stack ?? '' : '';
-        const content = [description, stack, screenshotPath ? `Screenshot: ${screenshotPath}` : '']
-          .filter(Boolean)
-          .join('\n');
+        const content = [description, stack, screenshotPath ? `Screenshot: ${screenshotPath}` : ''].filter(Boolean).join('\n');
         await fs.writeFile(errorPath, `${content}\n`);
       } catch (writeError) {
         console.warn('Failed to persist error log:', writeError);
