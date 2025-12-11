@@ -135,7 +135,7 @@ async function startBot() {
     return describeError(error).includes('TimeoutError');
   };
 
-  while (attempts < 30) {
+  while (attempts < 300) {
     attempts += 1;
     if (pendingRecovery) {
       if (pendingRecovery.notify) {
